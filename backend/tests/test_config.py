@@ -56,3 +56,14 @@ def test_ensure_directories_creates_sqlite_parent(tmp_path):
     assert database.parent.is_dir()
     assert settings.uploads_path.is_dir()
     assert settings.processed_path.is_dir()
+
+
+def test_driverless_postgres_urls_use_psycopg():
+    for raw in ("postgres://u:p@host/db?sslmode=require", "postgresql://u:p@host/db"):
+        url = _settings(database_url=raw).database_url
+        assert url.startswith("postgresql+psycopg://u:p@host/db")
+
+
+def test_explicit_postgres_driver_is_preserved():
+    raw = "postgresql+psycopg://u:p@host/db"
+    assert _settings(database_url=raw).database_url == raw

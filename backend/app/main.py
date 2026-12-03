@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.routes import analytics, anomalies, chat, cleaning, datasets, overview, reports
+from app.api.routes import analytics, anomalies, chat, cleaning, datasets, demo, overview, reports
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -126,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(anomalies.router, prefix=prefix)
     app.include_router(chat.router, prefix=prefix)
     app.include_router(reports.router, prefix=prefix)
+    app.include_router(demo.router)
 
     @app.get("/", tags=["health"], summary="Service information")
     def root() -> dict:

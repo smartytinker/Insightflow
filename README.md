@@ -27,6 +27,7 @@ InsightFlow is a complete, locally runnable application: a FastAPI + PostgreSQL 
 15. [Screenshots](#screenshots)
 16. [Beginner's guide](docs/PROJECT_EXPLAINED.md)
 17. [Limitations and future improvements](#limitations-and-future-improvements)
+18. [Hosted demo (Vercel + Neon)](#hosted-demo-vercel--neon)
 
 ---
 
@@ -425,10 +426,24 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ### Frontend
 
-```bash
-cd frontend
-API_BASE_URL=http://localhost:8000 streamlit run app.py
-```
+Two interchangeable frontends talk to the same API:
+
+- **Web app** (`web/`, React + Vite + Tailwind): the hosted UI. It covers overview, upload, preview,
+  analytics charts, cleaning, anomaly detection, the assistant and report exports.
+
+  ```bash
+  cd web
+  npm install
+  npm run dev            # http://localhost:5173, proxies /api to http://localhost:8000
+  # INSIGHTFLOW_API=http://localhost:8001 npm run dev   to point at another backend
+  ```
+
+- **Streamlit dashboard** (`frontend/`): the original local UI.
+
+  ```bash
+  cd frontend
+  API_BASE_URL=http://localhost:8000 streamlit run app.py
+  ```
 
 ### Generate sample data
 
@@ -604,3 +619,25 @@ Natural next steps:
 ## License
 
 Educational / portfolio project. Add a license before commercial distribution.
+
+## Hosted demo (Vercel + Neon)
+
+The repository also deploys to Vercel as one project: the React app in `web/` is served statically and
+`api/index.py` runs the FastAPI backend as a Python function.
+
+- **Database:** attach a Neon Postgres database to the Vercel project (Storage → Neon). The
+  integration sets `DATABASE_URL`, and driverless `postgres://` URLs are switched to psycopg 3 automatically.
+  On cold start the function runs `alembic upgrade head` under a PostgreSQL advisory lock, then
+  seeds `sample_data/sales.csv` and `sample_data/marketing_campaigns.csv` if no datasets exist.
+- **File storage:** a function's disk is temporary and not shared between instances. With
+  `DATABASE_FILE_STORAGE=true` (set by `api/index.py`), every uploaded and cleaned CSV is also
+  stored in the `stored_files` table and restored to `/tmp` when an instance needs it. Local and
+  Docker runs keep using the filesystem only.
+- **Limits:** Vercel rejects request bodies over 4.5 MB, so the hosted upload limit is 4 MB
+  (`MAX_UPLOAD_SIZE_MB=4`).
+- **Assistant:** without `LLM_API_KEY` the assistant runs in calculations-only mode. Answers are
+  computed with pandas and no external model is called.
+- **Demo reset:** set a `CRON_SECRET` environment variable. Vercel Cron then calls
+  `GET /internal/demo/reset` daily (see `vercel.json`), which deletes all data and reseeds the
+  samples. Without the secret the endpoint returns 404; with a wrong token it returns 401.
+

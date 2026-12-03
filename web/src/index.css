@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-ink-faint: #64748b;
+  --color-paper: #f5f7fb;
+  --color-card: #ffffff;
+  --color-rule: #e3e8f0;
+  --color-brand: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-sky: #0ea5e9;
+  --color-teal: #0d9488;
+  --color-alert: #e11d48;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-rule bg-card shadow-[0_1px_2px_rgb(15_23_42/0.04)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-rule bg-card px-3.5 py-2 text-sm font-medium text-ink transition hover:border-ink-faint disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand-600 hover:bg-brand-600;
+  }
+  .btn-danger {
+    @apply text-rose-700 hover:border-rose-300 hover:bg-rose-50;
+  }
+  .field {
+    @apply w-full rounded-lg border border-rule bg-card px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink-soft uppercase;
+  }
+  .th {
+    @apply px-3 py-2.5 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-ink-faint uppercase;
+  }
+  .td {
+    @apply px-3 py-2 text-sm whitespace-nowrap;
+  }
+  .num {
+    @apply text-right tabular-nums;
+  }
+  .brand-gradient {
+    background: linear-gradient(135deg, var(--color-brand), var(--color-sky));
+  }
+}

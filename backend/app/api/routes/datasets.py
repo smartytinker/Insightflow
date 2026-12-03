@@ -90,13 +90,20 @@ def list_datasets(
 @router.get("/{dataset_id}", response_model=DatasetDetail, summary="Get dataset metadata")
 def get_dataset_detail(
     dataset: Dataset = Depends(get_dataset),
+    service: IngestionService = Depends(get_ingestion_service),
 ) -> DatasetDetail:
     summary = DatasetSummary.model_validate(dataset).model_dump()
+    columns = [ColumnInfo.model_validate(column) for column in dataset.column_metadata]
     return DatasetDetail(
         **summary,
-        columns=[ColumnInfo.model_validate(column) for column in dataset.column_metadata],
+        columns=columns,
         quality=None,
         checksum=dataset.checksum,
+        original_columns=(
+            service.original_columns(dataset)
+            if dataset.is_cleaned
+            else [column.name for column in columns]
+        ),
     )
 
 

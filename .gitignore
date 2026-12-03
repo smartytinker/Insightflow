@@ -34,3 +34,9 @@ storage/*.db
 
 # Docker
 postgres_data/
+
+# Hosted web app / Vercel
+.vercel/
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo

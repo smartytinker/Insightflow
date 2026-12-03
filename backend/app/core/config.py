@@ -13,6 +13,18 @@ from sqlalchemy.engine import make_url
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
+def normalize_postgres_url(value: str) -> str:
+    """Point bare ``postgres://`` / ``postgresql://`` URLs at the psycopg 3 driver.
+
+    Hosted providers (Neon, Heroku-style add-ons) hand out driverless URLs, which
+    SQLAlchemy would otherwise map to psycopg2, a package this project does not ship.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if value.startswith(prefix):
+            return "postgresql+psycopg://" + value[len(prefix) :]
+    return value
+
+
 def normalize_sqlite_url(value: str) -> str:
     """Anchor relative SQLite paths to the repository root.
 
@@ -82,6 +94,16 @@ class Settings(BaseSettings):
     # CORS (comma separated origins, "*" allowed for local development)
     cors_origins: str = "*"
 
+    # Hosting
+    # Set automatically on Vercel; switches to a connection-per-request engine.
+    serverless: bool = Field(default=False, validation_alias="VERCEL")
+    # Mirror dataset files into the database (needed where the disk is not shared/persistent).
+    database_file_storage: bool = False
+    # Bearer token that authorises the demo reset endpoint (Vercel Cron sends CRON_SECRET).
+    demo_reset_token: str | None = Field(default=None, validation_alias="CRON_SECRET")
+    # Seed bundled sample datasets into an empty database on start-up.
+    seed_sample_data: bool = False
+
     # ML defaults
     anomaly_contamination: float = Field(default=0.05, gt=0, lt=0.5)
     anomaly_random_state: int = 42
@@ -97,7 +119,7 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:
-        return normalize_sqlite_url(value)
+        return normalize_sqlite_url(normalize_postgres_url(value.strip()))
 
     @property
     def uploads_path(self) -> Path:

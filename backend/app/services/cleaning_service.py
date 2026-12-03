@@ -8,11 +8,9 @@ different configuration without compounding earlier transformations.
 from __future__ import annotations
 
 import logging
-import os
 import re
 from collections import defaultdict
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -24,6 +22,7 @@ from app.models.dataset import Dataset
 from app.repositories.cleaning_repository import CleaningRepository
 from app.repositories.dataset_repository import DatasetRepository
 from app.schemas.dataset import CleaningRequest
+from app.utils import file_store
 from app.utils.data_validation import load_dataframe, numeric_columns
 from app.utils.serialization import json_safe
 
@@ -179,7 +178,9 @@ class CleaningService:
         stored_operations: list[Any] = []
         try:
             self.settings.ensure_directories()
-            self._atomic_write_csv(df, processed_path)
+            file_store.save(
+                self.db, processed_path, df.to_csv(index=False).encode("utf-8"), self.settings
+            )
             for operation in operations:
                 stored_operations.append(
                     self.cleaning_repo.add(
@@ -478,9 +479,3 @@ class CleaningService:
             "records_affected": operation.records_affected,
             "created_at": operation.created_at,
         }
-
-    @staticmethod
-    def _atomic_write_csv(df: pd.DataFrame, path: Path) -> None:
-        temp_path = path.with_suffix(path.suffix + ".tmp")
-        df.to_csv(temp_path, index=False)
-        os.replace(temp_path, path)

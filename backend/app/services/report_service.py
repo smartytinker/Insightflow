@@ -127,8 +127,10 @@ class ReportService:
     def dataset_csv(self, dataset: Dataset) -> tuple[bytes, str]:
         """Export the active (original or cleaned) dataset as CSV."""
         from app.utils.data_validation import resolve_storage_path
+        from app.utils.file_store import ensure_local
 
         path = resolve_storage_path(dataset.active_path, self.settings)
+        ensure_local(path, self.settings)
         if not path.exists():
             raise ValidationAppError("The dataset file is no longer available.")
         prefix = "cleaned" if dataset.is_cleaned else "original"

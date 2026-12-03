@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +13,7 @@ from app.core.config import Settings
 from app.core.exceptions import ValidationAppError
 from app.models.dataset import Dataset, new_uuid
 from app.repositories.dataset_repository import DatasetRepository
+from app.utils import file_store
 from app.utils.data_validation import (
     column_metadata,
     load_dataframe,
@@ -66,7 +66,7 @@ class IngestionService:
         dataset: Dataset | None = None
         try:
             self.settings.ensure_directories()
-            self._atomic_write(upload_path, content)
+            file_store.save(self.db, upload_path, content, self.settings)
             dataset = Dataset(
                 id=dataset_id,
                 filename=stored_name,
@@ -101,9 +101,23 @@ class IngestionService:
         """Load the active dataset version (cleaned copy if available)."""
         return load_dataframe(dataset.active_path, self.settings)
 
+    def original_columns(self, dataset: Dataset) -> list[str]:
+        """Header of the original upload (cleaning may have renamed or dropped columns)."""
+        path = resolve_storage_path(dataset.storage_path, self.settings)
+        file_store.ensure_local(path, self.settings)
+        for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+            try:
+                return [str(c) for c in pd.read_csv(path, nrows=0, encoding=encoding).columns]
+            except UnicodeDecodeError:
+                continue
+            except (pd.errors.ParserError, OSError):
+                break
+        return []
+
     def preview(self, dataset: Dataset, limit: int = 25, offset: int = 0) -> dict[str, Any]:
         """Return a paginated, JSON-safe preview of the active dataset."""
         path = resolve_storage_path(dataset.active_path, self.settings)
+        file_store.ensure_local(path, self.settings)
         rows: list[dict[str, Any]] = []
         total_rows = dataset.cleaned_row_count or dataset.row_count
 
@@ -150,6 +164,11 @@ class IngestionService:
         if dataset.cleaned_path:
             paths.append(Path(dataset.cleaned_path))
         try:
+            file_store.remove(
+                self.db,
+                [resolve_storage_path(path, self.settings) for path in paths],
+                self.settings,
+            )
             self.repo.delete(dataset)
             self.db.commit()
         except Exception:
@@ -168,10 +187,3 @@ class IngestionService:
             path.relative_to(self.settings.storage_dir.resolve())
         except ValueError as exc:
             raise ValidationAppError("Invalid storage path.") from exc
-
-    @staticmethod
-    def _atomic_write(path: Path, content: bytes) -> None:
-        """Write bytes atomically to avoid partial uploads on failure."""
-        temp_path = path.with_suffix(path.suffix + ".tmp")
-        temp_path.write_bytes(content)
-        os.replace(temp_path, path)

@@ -64,6 +64,10 @@ class DatasetDetail(DatasetSummary):
     columns: list[ColumnInfo] = Field(default_factory=list)
     quality: DataQualitySummary | None = None
     checksum: str | None = None
+    original_columns: list[str] = Field(
+        default_factory=list,
+        description="Header of the original upload; cleaning options refer to these names.",
+    )
 
 
 class DatasetListResponse(PaginatedResponse):

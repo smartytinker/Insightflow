@@ -169,7 +169,10 @@ def load_dataframe(path: str | Path, settings: Settings) -> pd.DataFrame:
     Raises a domain error if the file is missing or unreadable. Callers should
     use the returned DataFrame without mutating the on-disk file.
     """
+    from app.utils.file_store import ensure_local
+
     resolved = resolve_storage_path(path, settings)
+    ensure_local(resolved, settings)
     if not resolved.exists() or not resolved.is_file():
         raise ValidationAppError("The dataset file is missing from storage.")
     last_error: Exception | None = None
