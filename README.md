@@ -39,7 +39,7 @@ Most “analytics dashboards” stop at static charts. InsightFlow demonstrates 
 - **Safe AI** — the LLM receives compact calculated facts and summaries, never the full dataset. It never executes generated SQL or Python.
 - **Auditable cleaning** — cleaning always starts from the original upload, writes a separate copy, and records every operation.
 - **Real persistence** — datasets, cleaning history, analyses, anomaly runs and conversations live in PostgreSQL (or SQLite for local development) with migrations.
-- **Testable architecture** — thin routes, a service layer, repositories, typed schemas, and 91 hermetic tests that require no paid API.
+- **Testable architecture** — thin routes, a service layer, repositories, typed schemas, and 103 hermetic tests that require no paid API.
 
 The result is a small, inspectable analytics product rather than a prototype.
 
@@ -195,7 +195,7 @@ insightflow/
 │   │   ├── db/                      # Engine, session, declarative base
 │   │   └── utils/                   # Validation, serialization
 │   ├── migrations/                  # Alembic environment and revisions
-│   ├── tests/                       # 91 tests
+│   ├── tests/                       # 103 tests
 │   ├── alembic.ini
 │   ├── entrypoint.sh
 │   ├── Dockerfile
@@ -474,7 +474,7 @@ The suite runs against a temporary SQLite database and temporary storage directo
 - LLM/assistant: missing credentials, timeouts, rate limits, auth failures, mocked completions, prompt grounding and deterministic fallback.
 - Question engine: group rankings, aggregation aliases, counts, correlations, trends, summaries, unanswerable questions.
 
-Current status: **91 passing tests**, Ruff clean.
+Current status: **103 passing tests**, Ruff clean.
 
 ---
 
