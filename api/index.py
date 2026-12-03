@@ -15,6 +15,9 @@ BACKEND = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(BACKEND))
 
 os.environ.setdefault("STORAGE_DIR", "/tmp/insightflow")
+# Without an attached Postgres database, fall back to a per-instance SQLite file so the
+# demo still runs (data is then neither shared between instances nor durable).
+os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/insightflow/insightflow.db")
 os.environ.setdefault("DATABASE_FILE_STORAGE", "true")
 os.environ.setdefault("SEED_SAMPLE_DATA", "true")
 # Vercel rejects request bodies above 4.5 MB, so cap uploads below that.
