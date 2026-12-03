@@ -101,6 +101,8 @@ class Settings(BaseSettings):
     database_file_storage: bool = False
     # Bearer token that authorises the demo reset endpoint (Vercel Cron sends CRON_SECRET).
     demo_reset_token: str | None = Field(default=None, validation_alias="CRON_SECRET")
+    # Alembic bookkeeping table; override when the database is shared with another app.
+    alembic_version_table: str = "alembic_version"
     # Seed bundled sample datasets into an empty database on start-up.
     seed_sample_data: bool = False
 

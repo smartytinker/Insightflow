@@ -629,6 +629,8 @@ The repository also deploys to Vercel as one project: the React app in `web/` is
   integration sets `DATABASE_URL`, and driverless `postgres://` URLs are switched to psycopg 3 automatically.
   On cold start the function runs `alembic upgrade head` under a PostgreSQL advisory lock, then
   seeds `sample_data/sales.csv` and `sample_data/marketing_campaigns.csv` if no datasets exist.
+- **Shared database:** the hosted API records its migrations in `insightflow_alembic_version`
+  (`ALEMBIC_VERSION_TABLE`), so it can share one Neon database with another Alembic-managed app.
 - **File storage:** a function's disk is temporary and not shared between instances. With
   `DATABASE_FILE_STORAGE=true` (set by `api/index.py`), every uploaded and cleaned CSV is also
   stored in the `stored_files` table and restored to `/tmp` when an instance needs it. Local and

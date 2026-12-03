@@ -20,6 +20,9 @@ os.environ.setdefault("STORAGE_DIR", "/tmp/insightflow")
 os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/insightflow/insightflow.db")
 os.environ.setdefault("DATABASE_FILE_STORAGE", "true")
 os.environ.setdefault("SEED_SAMPLE_DATA", "true")
+# The hosted demo may share its Postgres database with another app (e.g. ClaimFlow),
+# so keep Alembic's bookkeeping in a table of its own.
+os.environ.setdefault("ALEMBIC_VERSION_TABLE", "insightflow_alembic_version")
 # Vercel rejects request bodies above 4.5 MB, so cap uploads below that.
 os.environ.setdefault("MAX_UPLOAD_SIZE_MB", "4")
 
